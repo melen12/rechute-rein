@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risque de rechute – cancer du rein</title>
+<meta name="claude:search" content="Calculateur en français du risque de rechute à 5 ans après chirurgie d'un cancer du rein. On remplit un formulaire de 19 variables cliniques et biologiques ; la page affiche une probabilité, un groupe de risque faible, intermédiaire ou élevé et une courbe de survie. Interface claire à deux colonnes, outil de recherche d'un projet étudiant.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#e3e7ee;--acc:#2f5fd0;--low:#2e9e6b;--mid:#e0a020;--high:#d6453d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 16px}
+.warn{background:#fff4e5;border:1px solid #f1d19a;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+label{display:block;font-size:13.5px}label span{display:block;margin-bottom:3px}
+small{color:var(--mut);font-size:12px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid #c6d4f7;border-color:var(--acc)}
+.err{border-color:var(--high)!important}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;width:100%}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+#msg{color:var(--high);font-size:13.5px;margin:8px 0 0;min-height:1em}
+.res{position:sticky;top:12px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;color:#fff;font-weight:600;font-size:14px;margin:8px 0}
+.bar{position:relative;height:16px;border-radius:8px;margin:26px 0 6px;overflow:visible;display:flex}
+.bar i{display:block;height:100%}.bar .pt{position:absolute;top:-8px;width:3px;height:32px;background:var(--ink);border-radius:2px}
+.lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+canvas{width:100%;height:230px;margin-top:10px}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.foot{font-size:12.5px;color:var(--mut);margin-top:22px}
+
+.i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid var(--acc);color:var(--acc);border-radius:50%;font:700 10px/1 system-ui;margin-left:5px;cursor:help;vertical-align:1px;user-select:none}
+.i:hover,.i:focus{background:var(--acc);color:#fff;outline:none}
+#tip{position:fixed;z-index:50;max-width:280px;background:#1c2430;color:#fff;font-size:12.5px;line-height:1.45;padding:9px 12px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+</style>
+</head>
+<body><div id="tip" role="tooltip"></div>
+<main>
+<h1>Risque de rechute – cancer du rein</h1>
+<p class="sub">Modèle de Cox pénalisé entraîné sur la cohorte d'apprentissage (projet ENSEIRB-MATMECA, horizon 6 ans). Probabilité de rechute à <b>5 ans</b> et groupe de risque.</p>
+<div class="warn"><b>Outil de recherche, non validé en clinique.</b> Il n'a pas été validé sur une cohorte externe et ne remplace pas l'avis d'un médecin. Les résultats ne doivent pas guider une décision de soin.</div>
+<div class="grid">
+<form id="f" class="card" autocomplete="off" novalidate>
+<fieldset><legend>Patient</legend><div class="row" id="g_patient"></div></fieldset>
+<fieldset><legend>Tumeur</legend><div class="row" id="g_tumeur"></div></fieldset>
+<fieldset><legend>Biologie</legend><div class="row" id="g_bio"></div></fieldset>
+<fieldset><legend>Chirurgie et clinique</legend><div class="row" id="g_chir"></div></fieldset>
+<button type="submit">Calculer le risque</button>
+<button type="button" class="sec" id="ex">Remplir un exemple</button>
+<p id="msg"></p>
+</form>
+<div class="card res" id="res"><div class="empty">Remplis le formulaire puis clique sur « Calculer le risque ».</div></div>
+</div>
+<p class="foot">Méthode : S(t|x) = S₀(t)^exp(β·(x − x̄)), probabilité de rechute p = 1 − S(5 ans|x). Seuils choisis sur l'apprentissage : faible si p &lt; <span id="a"></span>, élevé si p ≥ <span id="b"></span>. Aucune donnée saisie n'est envoyée : le calcul se fait dans ton navigateur.</p>
+</main>
+<script>
+const M = {"cols": ["patient_age", "ana_tail_tumap", "bio_hb", "bio_nlr", "bio_cre", "hist_subtype_clear_cell", "hist_subtype_other", "hist_subtype_papillary_type_1", "hist_subtype_papillary_type_2", "patient_sex_male", "asa_score_2", "asa_score_3p", "pt_stage_t2", "pt_stage_t34", "pn_stage_n_1_2", "pn_stage_n_x", "flg_med_comp_yes", "flg_tum_bil_yes", "ecog_ecog_1", "ecog_ecog_2p", "isup_grade_3", "isup_grade_4", "flg_emb_vas_yes", "diag_symptoms_general", "diag_symptoms_local", "necrosis_yes", "surg_margin_negative", "surg_margin_positive", "nss_ind_imperative", "nss_ind_relative", "nss_ind_total_nephrectomy"], "coef": [0.014188301285915693, 0.06436384453475517, -0.024141627008307655, -0.0013636501689762465, -0.0001746083244661032, 0.2658722150587565, 0.3170967953649827, -0.02251634688379272, 0.2678702853053438, 0.2132097634823549, 0.094448237059962, 0.22177423572217925, 0.1403516777033752, 0.3664145397227995, 0.6556602352091229, -0.1279947867286759, 0.3170379288163885, 0.26033754902047934, 0.13483573810069086, 0.3321178367728833, 0.036238536009096434, 0.39489561522039124, 0.21108514153102662, 0.25173848760143863, -0.05267834750493698, 0.2677302347489485, -0.10738543202985454, 0.058098283745612475, -0.02268139643313641, 0.17149900621043532, 0.17048950063835897], "mean": [60.42893927819838, 4.911627750604179, 13.80026246710082, 2.9975086410877574, 87.48662138411808, 0.6448136506511002, 0.08486753480017961, 0.11764705882352941, 0.05388414907947912, 0.6704086214638527, 0.5365963179164795, 0.19398293668612482, 0.1001347103726987, 0.286484059272564, 0.049842837898518184, 0.7090255949708127, 0.15940727436012572, 0.09070498428378986, 0.1863493488998653, 0.06511001347103727, 0.36326897171082173, 0.14773237539290526, 0.17512348450830714, 0.09070498428378986, 0.26852267624607096, 0.34261338123035473, 0.8585541086663673, 0.06960035922766053, 0.14638527166591828, 0.07543780871127077, 0.34126627750336774], "grid": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.85, 1.9, 1.95, 2.0, 2.05, 2.1, 2.15, 2.2, 2.25, 2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.75, 2.8, 2.85, 2.9, 2.95, 3.0, 3.05, 3.1, 3.15, 3.2, 3.25, 3.3, 3.35, 3.4, 3.45, 3.5, 3.55, 3.6, 3.65, 3.7, 3.75, 3.8, 3.85, 3.9, 3.95, 4.0, 4.05, 4.1, 4.15, 4.2, 4.25, 4.3, 4.35, 4.4, 4.45, 4.5, 4.55, 4.6, 4.65, 4.7, 4.75, 4.8, 4.85, 4.9, 4.95, 5.0, 5.05, 5.1, 5.15, 5.2, 5.25, 5.3, 5.35, 5.4, 5.45, 5.5, 5.55, 5.6, 5.65, 5.7, 5.75, 5.8, 5.85, 5.9, 5.95, 6.0], "S0": [0.9996910611606753, 0.9953390782352917, 0.9924820756251559, 0.9892855957381436, 0.9854088808462252, 0.9806329154290181, 0.9763725855212078, 0.9726131666985763, 0.9680654255940415, 0.9673607653771757, 0.9633480072981098, 0.9596497284650815, 0.956941553995323, 0.9535698441539162, 0.9500127978133515, 0.9471603944950918, 0.942809478011945, 0.9400122812389655, 0.9369775352084078, 0.9351391972799412, 0.9324708025772847, 0.9282592679057561, 0.9261247628050161, 0.9239704112205722, 0.9221648628485549, 0.920040919471556, 0.9183088856140683, 0.915061916463061, 0.912626857663933, 0.9106868073093971, 0.9102361586806323, 0.9088781603099254, 0.907510403033892, 0.9055260221494478, 0.9033833949730719, 0.9015032405030058, 0.9005568552807569, 0.8976998613434602, 0.8962567514853839, 0.8952907881050206, 0.8933496369743215, 0.8913969900485554, 0.8909072391803237, 0.8883763229714822, 0.8851617735536083, 0.8829000523825139, 0.8813748858886943, 0.879841951396802, 0.8774743585809325, 0.8757145663195612, 0.8740530879910565, 0.8725747515571696, 0.8701137770647518, 0.8683286160980057, 0.8667856146050461, 0.8656382238719926, 0.8640163067104609, 0.8630161832760894, 0.8613013783352935, 0.8587058455503661, 0.8558217137343653, 0.8547063207494181, 0.8507916977521397, 0.8502292550143952, 0.8479639312424848, 0.8479639312424848, 0.8462298413753055, 0.8444835135042483, 0.8438993399167228, 0.8421373394862054, 0.8409416402497926, 0.8397376968212339, 0.8367070820941895, 0.8357643529693268, 0.834248940416651, 0.8330059005264656, 0.8305120460463014, 0.8275362481200221, 0.8243119587314991, 0.8222876774884992, 0.8203453984391741, 0.8163763115077348, 0.8139925355689486, 0.8116192549494717, 0.8095420978106078, 0.8074481710423443, 0.8053354267085895, 0.8032062857037411, 0.7989079172451853, 0.7972845381434719, 0.7952821794556214, 0.7930694736035546, 0.7908111378351897, 0.7900492524587498, 0.7883772812621695, 0.7862269043170298, 0.7845953787695245, 0.7802196950427078, 0.7773588873076323, 0.7757153365348801, 0.7723518038371234, 0.7705715648217613, 0.768952577968906, 0.7687463519492335, 0.767802363631326, 0.7644590269621238, 0.7630351337518027, 0.761071163036808, 0.7587270779067691, 0.7560414644233492, 0.7519894165426124, 0.749855597573725, 0.7467136779535789, 0.7456567529097896, 0.7456567529097896, 0.7445784982364303, 0.744085625056667, 0.7412763541378906, 0.7401467520514707, 0.7389994153312487, 0.7366614009686423], "alpha": 0.18683131284821458, "beta": 0.40575810771158083, "plage": {"patient_age": [24.900917708367093, 88.20084397341434], "ana_tail_tumap": [0.7176601653018393, 15.997036286403237], "bio_hb": [2.5451934731648422, 18.04801887307466], "bio_nlr": [0.13381616133104587, 22.520077941769713], "bio_cre": [39.12691809467188, 274.8634635324089]}, "mediane": {"patient_age": 61.70542484274131, "ana_tail_tumap": 4.0897132538927865, "bio_hb": 13.983306869478636, "bio_nlr": 2.366212580221257, "bio_cre": 81.54280052347528}, "penalizer": 0.1, "l1_ratio": 0.0};
+const $ = id => document.getElementById(id);
+const NUM = {
+ patient_age:{l:"Âge (ans)",g:"patient"},
+ ana_tail_tumap:{l:"Taille de la tumeur (cm)",g:"tumeur"},
+ bio_hb:{l:"Hémoglobine",g:"bio"},
+ bio_nlr:{l:"Rapport neutrophiles/lymphocytes (NLR)",g:"bio"},
+ bio_cre:{l:"Créatinine",g:"bio"}};
+const CAT = [
+ ["patient_sex","Sexe","patient",[["female","Femme"],["male","Homme"]]],
+ ["hist_subtype","Sous-type histologique","tumeur",[["chrom","Chromophobe"],["clear_cell","Cellules claires"],["other","Autre"],["papillary_type_1","Papillaire type 1"],["papillary_type_2","Papillaire type 2"]]],
+ ["pt_stage","Stade T","tumeur",[["t1","T1"],["t2","T2"],["t34","T3-T4"]]],
+ ["pn_stage","Stade N","tumeur",[["n_0","N0"],["n_1_2","N1-N2"],["n_x","NX"]]],
+ ["isup","Grade ISUP","tumeur",[["grade_1_2","1-2"],["grade_3","3"],["grade_4","4"]]],
+ ["necrosis","Nécrose","tumeur",[["no","Non"],["yes","Oui"]]],
+ ["flg_tum_bil","Tumeur bilatérale","tumeur",[["no","Non"],["yes","Oui"]]],
+ ["flg_emb_vas","Embol vasculaire","tumeur",[["no","Non"],["yes","Oui"]]],
+ ["asa_score","Score ASA","patient",[["1","1"],["2","2"],["3p","3 ou plus"]]],
+ ["ecog","ECOG","patient",[["ecog_0","0"],["ecog_1","1"],["ecog_2p","2 ou plus"]]],
+ ["flg_med_comp","Comorbidités médicales","patient",[["no","Non"],["yes","Oui"]]],
+ ["diag_symptoms","Symptômes au diagnostic","chir",[["asymptomatic","Aucun"],["general","Généraux"],["local","Locaux"]]],
+ ["surg_margin","Marges chirurgicales","chir",[["in_touch","Au contact"],["negative","Négatives"],["positive","Positives"]]],
+ ["nss_ind","Indication de néphrectomie","chir",[["elective","Élective"],["imperative","Impérative"],["relative","Relative"],["total_nephrectomy","Néphrectomie totale"]]]];
+const DESC = {
+ patient_age:"Âge du patient au moment de l'opération, en années.",
+ patient_sex:"Sexe du patient.",
+ asa_score:"Classification ASA : évalue l'état de santé général avant l'anesthésie. 1 = patient en bonne santé ; 2 = maladie générale légère ; 3 ou plus = maladie générale sévère.",
+ ecog:"Indice ECOG : niveau d'autonomie et d'activité au quotidien. 0 = totalement actif ; 1 = limité pour les efforts intenses mais autonome ; 2 ou plus = ne peut plus travailler, passe une partie de la journée au lit ou au fauteuil.",
+ flg_med_comp:"Le patient a-t-il d'autres maladies associées (comorbidités) en plus du cancer du rein ?",
+ ana_tail_tumap:"Taille de la tumeur en centimètres, mesurée par l'analyse de la pièce opératoire (anatomopathologie).",
+ hist_subtype:"Type de cellules de la tumeur observé au microscope. Les cellules claires sont le sous-type le plus fréquent ; les autres sont plus rares.",
+ pt_stage:"Stade T : extension de la tumeur. T1 : petite tumeur (7 cm ou moins) limitée au rein ; T2 : tumeur de plus de 7 cm limitée au rein ; T3-T4 : la tumeur dépasse le rein (graisse, grosses veines, organes voisins).",
+ pn_stage:"Stade N : envahissement des ganglions lymphatiques proches. N0 : aucun ganglion atteint ; N1-N2 : un ou plusieurs ganglions atteints ; NX : ganglions non évalués.",
+ isup:"Grade ISUP : agressivité des cellules tumorales vue au microscope, de 1 (peu agressif) à 4 (très agressif). Ici 1 et 2 sont regroupés.",
+ necrosis:"Présence de zones de cellules mortes (nécrose) dans la tumeur, repérées au microscope. Souvent associée à une tumeur plus agressive.",
+ flg_tum_bil:"Tumeur bilatérale : des tumeurs sont présentes dans les deux reins.",
+ flg_emb_vas:"Embol vasculaire : des cellules tumorales sont retrouvées à l'intérieur de petits vaisseaux, ce qui signale un risque de diffusion.",
+ bio_hb:"Taux d'hémoglobine dans le sang (la protéine qui transporte l'oxygène). Un taux bas indique une anémie.",
+ bio_nlr:"Rapport entre le nombre de neutrophiles et de lymphocytes (deux types de globules blancs) dans le sang. Il reflète l'inflammation de l'organisme ; plus il est élevé, plus l'inflammation est marquée.",
+ bio_cre:"Créatinine sanguine : indicateur du fonctionnement des reins. Plus elle est élevée, moins les reins filtrent bien.",
+ diag_symptoms:"Symptômes présents quand la tumeur a été découverte : aucun (découverte fortuite), généraux (fatigue, fièvre, perte de poids) ou locaux (sang dans les urines, douleur au flanc).",
+ surg_margin:"Marges chirurgicales : état de la limite de la zone retirée. Négatives : pas de cellules tumorales au bord ; positives : cellules tumorales au bord ; au contact : la tumeur touche la limite de résection.",
+ nss_ind:"Raison de l'opération, avec la chirurgie conservatrice du rein (néphrectomie partielle) : élective (l'autre rein est sain) ; relative (l'autre rein est fragilisé) ; impérative (rein unique ou fonction rénale menacée) ; ou néphrectomie totale (ablation de tout le rein)."
+};
+const fmt = x => (Math.round(x*10)/10).toString().replace(".",",");
+function build(){
+ for(const [k,o] of Object.entries(NUM)){
+  const [lo,hi]=M.plage[k];
+  $("g_"+o.g).insertAdjacentHTML("beforeend",`<label><span>${o.l}<b class="i" tabindex="0" data-k="${k}" aria-label="Aide">!</b></span><input id="${k}" type="number" step="any" inputmode="decimal" required><small>Valeurs de l'apprentissage : ${fmt(lo)} à ${fmt(hi)}</small></label>`);
+ }
+ for(const [k,l,g,opts] of CAT){
+  $("g_"+g).insertAdjacentHTML("beforeend",`<label><span>${l}<b class="i" tabindex="0" data-k="${k}" aria-label="Aide">!</b></span><select id="${k}" required><option value="">Choisir…</option>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`);
+ }
+ $("a").textContent=(M.alpha*100).toFixed(1).replace(".",",")+" %";
+ $("b").textContent=(M.beta*100).toFixed(1).replace(".",",")+" %";
+}
+// Encodage identique à get_dummies(drop_first=True) : colonne = variable_modalité
+function encode(v){
+ return M.cols.map(c=>{
+  if(c in NUM) return v[c];
+  for(const k of Object.keys(v)){ if(!(k in NUM) && c===k+"_"+v[k]) return 1; }
+  return 0;
+ });
+}
+function survie(x){
+ const lp=x.reduce((s,xi,i)=>s+M.coef[i]*(xi-M.mean[i]),0), h=Math.exp(lp);
+ return M.S0.map(s=>Math.pow(s,h));
+}
+function probaRechute(x,t=5){
+ const S=survie(x); const i=M.grid.indexOf(t); return {p:1-S[i],S};
+}
+function groupe(p){return p<M.alpha?["Faible","var(--low)"]:(p<M.beta?["Intermédiaire","var(--mid)"]:["Élevé","var(--high)"]);}
+function lire(){
+ const v={};let ok=true;
+ for(const k of [...Object.keys(NUM),...CAT.map(c=>c[0])]){
+  const e=$(k);e.classList.remove("err");let val=e.value.trim();
+  if(val===""||(k in NUM&&!isFinite(+val.replace(",",".")))){e.classList.add("err");ok=false;continue}
+  v[k]=(k in NUM)?+val.replace(",","."):val;
+ }
+ if(!ok) return [null,"Tous les champs sont obligatoires."];
+ if(v.patient_age<18||v.patient_age>110) {$("patient_age").classList.add("err");return [null,"Âge hors plage (18 à 110 ans)."];}
+ for(const k of ["ana_tail_tumap","bio_hb","bio_nlr","bio_cre"]) if(v[k]<=0){$(k).classList.add("err");return [null,"Les valeurs biologiques et la taille de tumeur doivent être strictement positives."];}
+ return [v,""];
+}
+function afficher(p,S){
+ const [g,col]=groupe(p), pc=(p*100).toFixed(1).replace(".",",");
+ const max=Math.max(0.6,M.beta*1.5), pos=Math.min(p/max,1)*100, a=M.alpha/max*100, b=M.beta/max*100;
+ $("res").innerHTML=`<h2>Résultat</h2><div class="big">${pc} %</div><div class="sub" style="margin:2px 0">probabilité de rechute à 5 ans</div>
+ <span class="badge" style="background:${col}">Risque ${g.toLowerCase()}</span>
+ <div class="bar"><i style="width:${a}%;background:var(--low)"></i><i style="width:${b-a}%;background:var(--mid)"></i><i style="width:${100-b}%;background:var(--high)"></i><div class="pt" style="left:calc(${pos}% - 1px)"></div></div>
+ <div class="lab"><span>0 %</span><span>α = ${(M.alpha*100).toFixed(1).replace(".",",")} %</span><span>β = ${(M.beta*100).toFixed(1).replace(".",",")} %</span><span>${Math.round(max*100)} %</span></div>
+ <canvas id="cv"></canvas>`;
+ courbe(S);
+}
+function courbe(S){
+ const c=$("cv"),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+ const g=c.getContext("2d");g.scale(r,r);g.font="11px system-ui";
+ const L=38,R=10,T=10,B=28,w=W-L-R,h=H-T-B;
+ const X=t=>L+t/6*w,Y=s=>T+(1-(s-.4)/.6)*h;
+ g.strokeStyle="#e3e7ee";g.fillStyle="#667085";g.lineWidth=1;
+ for(let s=.4;s<=1.001;s+=.2){g.beginPath();g.moveTo(L,Y(s));g.lineTo(W-R,Y(s));g.stroke();g.fillText(Math.round(s*100)+"%",4,Y(s)+4);}
+ for(let t=0;t<=6;t++){const lb=t+(t>1?" ans":" an");g.fillText(lb,Math.min(X(t)-12,W-R-g.measureText(lb).width),H-10);}
+ g.strokeStyle="#2f5fd0";g.lineWidth=2.5;g.beginPath();
+ M.grid.forEach((t,i)=>i?g.lineTo(X(t),Y(S[i])):g.moveTo(X(t),Y(S[i])));g.stroke();
+ const i5=M.grid.indexOf(5);g.fillStyle="#1c2430";g.beginPath();g.arc(X(5),Y(S[i5]),4.5,0,7);g.fill();
+ g.fillStyle="#1c2430";g.fillText("Survie sans rechute prédite : "+(S[i5]*100).toFixed(1).replace(".",",")+" % à 5 ans",L+8,H-B-8);
+}
+build();
+const tip=$("tip");
+function showTip(e){const el=e.currentTarget;tip.textContent=DESC[el.dataset.k]||"";const r=el.getBoundingClientRect();
+ tip.classList.add("on");const w=tip.offsetWidth,h=tip.offsetHeight;
+ let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;
+ tip.style.left=x+"px";tip.style.top=y+"px";}
+function hideTip(){tip.classList.remove("on");}
+document.querySelectorAll(".i").forEach(el=>{
+ el.addEventListener("mouseenter",showTip);el.addEventListener("mouseleave",hideTip);
+ el.addEventListener("focus",showTip);el.addEventListener("blur",hideTip);
+ el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();el.focus();showTip({currentTarget:el});});
+});
+window.addEventListener("scroll",hideTip,{passive:true});
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();const [v,err]=lire();$("msg").textContent=err;if(!v)return;
+ const {p,S}=probaRechute(encode(v));afficher(p,S);
+});
+$("ex").addEventListener("click",()=>{
+ const ex={patient_age:62,ana_tail_tumap:6.5,bio_hb:14,bio_nlr:3.2,bio_cre:90,patient_sex:"male",hist_subtype:"clear_cell",pt_stage:"t2",pn_stage:"n_0",isup:"grade_3",necrosis:"no",flg_tum_bil:"no",flg_emb_vas:"no",asa_score:"2",ecog:"ecog_0",flg_med_comp:"no",diag_symptoms:"asymptomatic",surg_margin:"negative",nss_ind:"elective"};
+ for(const k in ex) $(k).value=ex[k]; $("msg").textContent="";
+});
+if(typeof window!=="undefined") window.__t={encode,probaRechute,groupe,M};
+</script>
+</body></html>
